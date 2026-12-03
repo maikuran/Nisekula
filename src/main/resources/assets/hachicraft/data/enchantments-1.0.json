@@ -1,0 +1,8 @@
+{
+ "max_enchanting_level": 50,
+ "bookshelf_cap": 30,
+ "enchantments": [
+  ["aqua_affinity",1,"helmet"],["bane_of_arthropods",5,"weapon"],["blast_protection",4,"armor"],["efficiency",5,"tool"],["feather_falling",4,"boots"],["fire_aspect",2,"weapon"],["fire_protection",4,"armor"],["fortune",3,"tool"],["knockback",2,"weapon"],["looting",3,"weapon"],["projectile_protection",4,"armor"],["protection",4,"armor"],["respiration",3,"helmet"],["sharpness",5,"weapon"],["silk_touch",1,"tool"],["smite",5,"weapon"],["unbreaking",3,"any"]
+ ],
+ "incompatible_groups": [["sharpness","smite","bane_of_arthropods"],["protection","fire_protection","blast_protection","projectile_protection"],["silk_touch","fortune"]]
+}

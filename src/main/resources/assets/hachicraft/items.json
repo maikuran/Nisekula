@@ -1,0 +1,432 @@
+{
+  "iron_sword": {
+    "texture": "textures/items/iron_sword.png",
+    "stack": 1,
+    "durability": 251
+  },
+  "wooden_pickaxe": {
+    "texture": "textures/items/wooden_pickaxe.png",
+    "stack": 1,
+    "durability": 60
+  },
+  "iron_pickaxe": {
+    "texture": "textures/items/iron_pickaxe.png",
+    "stack": 1,
+    "durability": 251
+  },
+  "iron_axe": {
+    "texture": "textures/items/iron_axe.png",
+    "stack": 1,
+    "durability": 251
+  },
+  "iron_shovel": {
+    "texture": "textures/items/iron_shovel.png",
+    "stack": 1,
+    "durability": 251
+  },
+  "apple": {
+    "texture": "textures/items/apple.png",
+    "stack": 64,
+    "food": 4
+  },
+  "bread": {
+    "texture": "textures/items/bread.png",
+    "stack": 64,
+    "food": 5
+  },
+  "coal": {
+    "texture": "textures/items/coal.png",
+    "stack": 64
+  },
+  "iron_ingot": {
+    "texture": "textures/items/iron_ingot.png",
+    "stack": 64
+  },
+  "gold_ingot": {
+    "texture": "textures/items/gold_ingot.png",
+    "stack": 64
+  },
+  "diamond": {
+    "texture": "textures/items/diamond.png",
+    "stack": 64
+  },
+  "sandstone": {
+    "texture": "textures/items/sandstone.png",
+    "stack": 64
+  },
+  "lapis_lazuli": {
+    "texture": "textures/items/lapis_lazuli.png",
+    "stack": 64
+  },
+  "redstone": {
+    "texture": "textures/items/redstone.png",
+    "stack": 64
+  },
+  "obsidian": {
+    "texture": "textures/items/obsidian.png",
+    "stack": 64
+  },
+  "glowstone_dust": {
+    "texture": "textures/items/glowstone_dust.png",
+    "stack": 64
+  },
+  "clay_ball": {
+    "texture": "textures/items/clay_ball.png",
+    "stack": 64
+  },
+  "ice": {
+    "texture": "textures/items/ice.png",
+    "stack": 64
+  },
+  "mossy_cobblestone": {
+    "texture": "textures/items/mossy_cobblestone.png",
+    "stack": 64
+  },
+  "stone_bricks": {
+    "texture": "textures/items/stone_bricks.png",
+    "stack": 64
+  },
+  "pumpkin": {
+    "texture": "textures/items/pumpkin.png",
+    "stack": 64
+  },
+  "melon": {
+    "texture": "textures/items/melon.png",
+    "stack": 64
+  },
+  "cactus": {
+    "texture": "textures/items/cactus.png",
+    "stack": 64
+  },
+  "bookshelf": {
+    "texture": "textures/items/bookshelf.png",
+    "stack": 64
+  },
+  "tnt": {
+    "texture": "textures/items/tnt.png",
+    "stack": 64
+  },
+  "snow_block": {
+    "texture": "textures/items/snow_block.png",
+    "stack": 64
+  },
+  "ender_eye": {
+    "texture": "textures/items/ender_eye.png",
+    "stack": 64
+  },
+  "crafting_table": {
+    "texture": "textures/items/crafting_table.png",
+    "stack": 64
+  },
+  "wooden_sword": {
+    "texture": "textures/items/wooden_sword.png",
+    "stack": 1,
+    "durability": 60
+  },
+  "wooden_axe": {
+    "texture": "textures/items/wooden_axe.png",
+    "stack": 1,
+    "durability": 60
+  },
+  "wooden_shovel": {
+    "texture": "textures/items/wooden_shovel.png",
+    "stack": 1,
+    "durability": 60
+  },
+  "wooden_hoe": {
+    "texture": "textures/items/wooden_hoe.png",
+    "stack": 1,
+    "durability": 60
+  },
+  "stone_sword": {
+    "texture": "textures/items/stone_sword.png",
+    "stack": 1,
+    "durability": 132
+  },
+  "stone_pickaxe": {
+    "texture": "textures/items/stone_pickaxe.png",
+    "stack": 1,
+    "durability": 132
+  },
+  "stone_axe": {
+    "texture": "textures/items/stone_axe.png",
+    "stack": 1,
+    "durability": 132
+  },
+  "stone_shovel": {
+    "texture": "textures/items/stone_shovel.png",
+    "stack": 1,
+    "durability": 132
+  },
+  "stone_hoe": {
+    "texture": "textures/items/stone_hoe.png",
+    "stack": 1,
+    "durability": 132
+  },
+  "iron_hoe": {
+    "texture": "textures/items/iron_hoe.png",
+    "stack": 1,
+    "durability": 251
+  },
+  "gold_sword": {
+    "texture": "textures/items/gold_sword.png",
+    "stack": 1,
+    "durability": 33
+  },
+  "gold_pickaxe": {
+    "texture": "textures/items/gold_pickaxe.png",
+    "stack": 1,
+    "durability": 33
+  },
+  "gold_axe": {
+    "texture": "textures/items/gold_axe.png",
+    "stack": 1,
+    "durability": 33
+  },
+  "gold_shovel": {
+    "texture": "textures/items/gold_shovel.png",
+    "stack": 1,
+    "durability": 33
+  },
+  "gold_hoe": {
+    "texture": "textures/items/gold_hoe.png",
+    "stack": 1,
+    "durability": 33
+  },
+  "diamond_sword": {
+    "texture": "textures/items/diamond_sword.png",
+    "stack": 1,
+    "durability": 1561
+  },
+  "diamond_pickaxe": {
+    "texture": "textures/items/diamond_pickaxe.png",
+    "stack": 1,
+    "durability": 1561
+  },
+  "diamond_axe": {
+    "texture": "textures/items/diamond_axe.png",
+    "stack": 1,
+    "durability": 1561
+  },
+  "diamond_shovel": {
+    "texture": "textures/items/diamond_shovel.png",
+    "stack": 1,
+    "durability": 1561
+  },
+  "diamond_hoe": {
+    "texture": "textures/items/diamond_hoe.png",
+    "stack": 1,
+    "durability": 1561
+  },
+  "leather_helmet": {
+    "texture": "textures/items/leather_helmet.png",
+    "stack": 1,
+    "durability": 56
+  },
+  "leather_chestplate": {
+    "texture": "textures/items/leather_chestplate.png",
+    "stack": 1,
+    "durability": 56
+  },
+  "leather_leggings": {
+    "texture": "textures/items/leather_leggings.png",
+    "stack": 1,
+    "durability": 56
+  },
+  "leather_boots": {
+    "texture": "textures/items/leather_boots.png",
+    "stack": 1,
+    "durability": 56
+  },
+  "iron_helmet": {
+    "texture": "textures/items/iron_helmet.png",
+    "stack": 1,
+    "durability": 166
+  },
+  "iron_chestplate": {
+    "texture": "textures/items/iron_chestplate.png",
+    "stack": 1,
+    "durability": 166
+  },
+  "iron_leggings": {
+    "texture": "textures/items/iron_leggings.png",
+    "stack": 1,
+    "durability": 166
+  },
+  "iron_boots": {
+    "texture": "textures/items/iron_boots.png",
+    "stack": 1,
+    "durability": 166
+  },
+  "gold_helmet": {
+    "texture": "textures/items/gold_helmet.png",
+    "stack": 1,
+    "durability": 78
+  },
+  "gold_chestplate": {
+    "texture": "textures/items/gold_chestplate.png",
+    "stack": 1,
+    "durability": 78
+  },
+  "gold_leggings": {
+    "texture": "textures/items/gold_leggings.png",
+    "stack": 1,
+    "durability": 78
+  },
+  "gold_boots": {
+    "texture": "textures/items/gold_boots.png",
+    "stack": 1,
+    "durability": 78
+  },
+  "diamond_helmet": {
+    "texture": "textures/items/diamond_helmet.png",
+    "stack": 1,
+    "durability": 364
+  },
+  "diamond_chestplate": {
+    "texture": "textures/items/diamond_chestplate.png",
+    "stack": 1,
+    "durability": 364
+  },
+  "diamond_leggings": {
+    "texture": "textures/items/diamond_leggings.png",
+    "stack": 1,
+    "durability": 364
+  },
+  "diamond_boots": {
+    "texture": "textures/items/diamond_boots.png",
+    "stack": 1,
+    "durability": 364
+  },
+  "planks": {
+    "texture": "textures/items/planks.png",
+    "stack": 64
+  },
+  "log": {
+    "texture": "textures/items/log.png",
+    "stack": 64
+  },
+  "leaves": {
+    "texture": "textures/items/leaves.png",
+    "stack": 64
+  },
+  "sand": {
+    "texture": "textures/items/sand.png",
+    "stack": 64
+  },
+  "cobblestone": {
+    "texture": "textures/items/cobblestone.png",
+    "stack": 64
+  },
+  "glass": {
+    "texture": "textures/items/glass.png",
+    "stack": 64
+  },
+  "bricks": {
+    "texture": "textures/items/bricks.png",
+    "stack": 64
+  },
+  "dirt": {
+    "texture": "textures/items/dirt.png",
+    "stack": 64
+  },
+  "stone": {
+    "texture": "textures/items/stone.png",
+    "stack": 64
+  },
+  "iron_ore": {
+    "texture": "textures/items/iron_ore.png",
+    "stack": 64
+  },
+  "gold_ore": {
+    "texture": "textures/items/gold_ore.png",
+    "stack": 64
+  },
+  "coal_ore": {
+    "texture": "textures/items/coal_ore.png",
+    "stack": 64
+  },
+  "diamond_ore": {
+    "texture": "textures/items/diamond_ore.png",
+    "stack": 64
+  },
+  "lapis_ore": {
+    "texture": "textures/items/lapis_ore.png",
+    "stack": 64
+  },
+  "redstone_ore": {
+    "texture": "textures/items/redstone_ore.png",
+    "stack": 64
+  },
+  "lapis_block": {
+    "texture": "textures/items/lapis_block.png",
+    "stack": 64
+  },
+  "netherrack": {
+    "texture": "textures/items/netherrack.png",
+    "stack": 64
+  },
+  "soul_sand": {
+    "texture": "textures/items/soul_sand.png",
+    "stack": 64
+  },
+  "glowstone": {
+    "texture": "textures/items/glowstone.png",
+    "stack": 64
+  },
+  "farmland": {
+    "texture": "textures/items/farmland.png",
+    "stack": 64
+  },
+  "sapling": {
+    "texture": "textures/items/sapling.png",
+    "stack": 64
+  },
+  "chest": {
+    "texture": "textures/items/chest.png",
+    "stack": 64
+  },
+  "furnace": {
+    "texture": "textures/items/furnace.png",
+    "stack": 64
+  },
+  "brewing_stand": {
+    "texture": "textures/items/brewing_stand.png",
+    "stack": 64
+  },
+  "enchanting_table": {
+    "texture": "textures/items/enchanting_table.png",
+    "stack": 64
+  },
+  "torch": {
+    "texture": "textures/items/torch.png",
+    "stack": 64
+  },
+  "bow": {
+    "texture": "textures/items/bow.png",
+    "stack": 1,
+    "durability": 385
+  },
+  "fishing_rod": {
+    "texture": "textures/items/fishing_rod.png",
+    "stack": 1,
+    "durability": 65
+  },
+  "flint_and_steel": {
+    "texture": "textures/items/flint_and_steel.png",
+    "stack": 1,
+    "durability": 65
+  },
+  "bucket": {
+    "texture": "textures/items/bucket.png",
+    "stack": 16
+  },
+  "water_bucket": {
+    "texture": "textures/items/water_bucket.png",
+    "stack": 1
+  },
+  "lava_bucket": {
+    "texture": "textures/items/lava_bucket.png",
+    "stack": 1
+  }
+}

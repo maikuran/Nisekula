@@ -1,0 +1,347 @@
+{
+  "recipes": [
+    {
+      "id": "planks",
+      "pattern": [
+        [
+          "log"
+        ]
+      ],
+      "result": [
+        "planks",
+        4
+      ]
+    },
+    {
+      "id": "sticks",
+      "pattern": [
+        [
+          "planks"
+        ],
+        [
+          "planks"
+        ]
+      ],
+      "result": [
+        "stick",
+        4
+      ]
+    },
+    {
+      "id": "crafting_table",
+      "pattern": [
+        [
+          "planks",
+          "planks"
+        ],
+        [
+          "planks",
+          "planks"
+        ]
+      ],
+      "result": [
+        "crafting_table",
+        1
+      ]
+    },
+    {
+      "id": "torch",
+      "pattern": [
+        [
+          "coal"
+        ],
+        [
+          "stick"
+        ]
+      ],
+      "result": [
+        "torch",
+        4
+      ]
+    },
+    {
+      "id": "furnace",
+      "pattern": [
+        [
+          "cobblestone",
+          "cobblestone",
+          "cobblestone"
+        ],
+        [
+          "cobblestone",
+          null,
+          "cobblestone"
+        ],
+        [
+          "cobblestone",
+          "cobblestone",
+          "cobblestone"
+        ]
+      ],
+      "result": [
+        "furnace",
+        1
+      ]
+    },
+    {
+      "id": "chest",
+      "pattern": [
+        [
+          "planks",
+          "planks",
+          "planks"
+        ],
+        [
+          "planks",
+          null,
+          "planks"
+        ],
+        [
+          "planks",
+          "planks",
+          "planks"
+        ]
+      ],
+      "result": [
+        "chest",
+        1
+      ]
+    },
+    {
+      "id": "enchanting_table",
+      "pattern": [
+        [
+          null,
+          "book",
+          null
+        ],
+        [
+          "diamond",
+          "obsidian",
+          "diamond"
+        ],
+        [
+          "obsidian",
+          "obsidian",
+          "obsidian"
+        ]
+      ],
+      "result": [
+        "enchanting_table",
+        1
+      ]
+    },
+    {
+      "id": "brewing_stand",
+      "pattern": [
+        [
+          null,
+          "blaze_rod",
+          null
+        ],
+        [
+          "cobblestone",
+          "cobblestone",
+          "cobblestone"
+        ]
+      ],
+      "result": [
+        "brewing_stand",
+        1
+      ]
+    },
+    {
+      "id": "eye_of_ender",
+      "pattern": [
+        [
+          "ender_pearl",
+          "blaze_powder"
+        ]
+      ],
+      "result": [
+        "eye_of_ender",
+        1
+      ]
+    },
+    {
+      "id": "gold_ingot",
+      "pattern": [
+        [
+          "gold_nugget"
+        ]
+      ],
+      "result": [
+        "gold_ingot",
+        1
+      ]
+    },
+    {
+      "id": "sandstone",
+      "pattern": [
+        [
+          "sand",
+          "sand"
+        ],
+        [
+          "sand",
+          "sand"
+        ]
+      ],
+      "result": [
+        "sandstone",
+        1
+      ]
+    },
+    {
+      "id": "lapis_block",
+      "pattern": [
+        [
+          "lapis_lazuli",
+          "lapis_lazuli",
+          "lapis_lazuli"
+        ],
+        [
+          "lapis_lazuli",
+          "lapis_lazuli",
+          "lapis_lazuli"
+        ],
+        [
+          "lapis_lazuli",
+          "lapis_lazuli",
+          "lapis_lazuli"
+        ]
+      ],
+      "result": [
+        "lapis_block",
+        1
+      ]
+    },
+    {
+      "id": "stone_bricks",
+      "pattern": [
+        [
+          "stone",
+          "stone"
+        ],
+        [
+          "stone",
+          "stone"
+        ]
+      ],
+      "result": [
+        "stone_bricks",
+        4
+      ]
+    },
+    {
+      "id": "glowstone",
+      "pattern": [
+        [
+          "glowstone_dust",
+          "glowstone_dust"
+        ],
+        [
+          "glowstone_dust",
+          "glowstone_dust"
+        ]
+      ],
+      "result": [
+        "glowstone",
+        1
+      ]
+    },
+    {
+      "id": "tnt",
+      "pattern": [
+        [
+          "gunpowder",
+          "sand",
+          "gunpowder"
+        ],
+        [
+          "sand",
+          "gunpowder",
+          "sand"
+        ]
+      ],
+      "result": [
+        "tnt",
+        1
+      ]
+    },
+    {
+      "id": "crafting_table",
+      "pattern": [
+        [
+          "planks",
+          "planks"
+        ],
+        [
+          "planks",
+          "planks"
+        ]
+      ],
+      "result": [
+        "crafting_table",
+        1
+      ]
+    },
+    {
+      "id": "boat",
+      "pattern": [
+        [
+          "planks",
+          null,
+          "planks"
+        ],
+        [
+          "planks",
+          "planks",
+          "planks"
+        ]
+      ],
+      "result": [
+        "boat",
+        1
+      ]
+    },
+    {
+      "id": "rail",
+      "pattern": [
+        [
+          "iron_ingot",
+          null,
+          "iron_ingot"
+        ],
+        [
+          "iron_ingot",
+          "stick",
+          "iron_ingot"
+        ]
+      ],
+      "result": [
+        "rail",
+        16
+      ]
+    },
+    {
+      "id": "bucket",
+      "pattern": [
+        [
+          "iron_ingot",
+          null,
+          "iron_ingot"
+        ],
+        [
+          null,
+          "iron_ingot",
+          null
+        ]
+      ],
+      "result": [
+        "bucket",
+        1
+      ]
+    }
+  ]
+}

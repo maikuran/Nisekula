@@ -1,0 +1,28 @@
+{
+  "base": {
+    "water_bottle": "nether_wart -> awkward_potion",
+    "water_bottle_redstone": "mundane_potion",
+    "water_bottle_glowstone_dust": "thick_potion"
+  },
+  "effects": {
+    "awkward_potion+glistering_melon": "healing_potion",
+    "awkward_potion+ghast_tear": "regeneration_potion",
+    "awkward_potion+magma_cream": "fire_resistance_potion",
+    "awkward_potion+sugar": "swiftness_potion",
+    "awkward_potion+spider_eye": "poison_potion",
+    "awkward_potion+blaze_powder": "strength_potion",
+    "awkward_potion+fermented_spider_eye": "weakness_potion",
+    "healing_potion+fermented_spider_eye": "harming",
+    "swiftness_potion+fermented_spider_eye": "slowness_potion",
+    "fire_resistance_potion+fermented_spider_eye": "slowness_potion",
+    "poison_potion+fermented_spider_eye": "harming_potion",
+    "modifiers+redstone": "extended_duration",
+    "modifiers+glowstone_dust": "increased_amplifier",
+    "modifiers+gunpowder": "splash_potion"
+  },
+  "modifiers": {
+    "redstone": "extended_duration",
+    "glowstone_dust": "increased_amplifier",
+    "gunpowder": "splash_potion"
+  }
+}

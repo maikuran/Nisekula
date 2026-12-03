@@ -1,0 +1,207 @@
+{
+  "grass": {
+    "id": 1,
+    "texture": {
+      "top": "grass_top",
+      "side": "grass_side",
+      "bottom": "dirt"
+    },
+    "solid": true
+  },
+  "dirt": {
+    "id": 2,
+    "texture": "dirt",
+    "solid": true
+  },
+  "stone": {
+    "id": 3,
+    "texture": "stone",
+    "solid": true
+  },
+  "bedrock": {
+    "id": 4,
+    "texture": "bedrock",
+    "solid": true
+  },
+  "sand": {
+    "id": 5,
+    "texture": "sand",
+    "solid": true
+  },
+  "gravel": {
+    "id": 6,
+    "texture": "gravel",
+    "solid": true
+  },
+  "oak_log": {
+    "id": 7,
+    "texture": {
+      "side": "oak_log_side",
+      "end": "oak_log_top"
+    },
+    "solid": true
+  },
+  "leaves": {
+    "id": 8,
+    "texture": "leaves",
+    "solid": false,
+    "cutout": true
+  },
+  "oak_planks": {
+    "id": 9,
+    "texture": "oak_planks",
+    "solid": true
+  },
+  "coal_ore": {
+    "id": 10,
+    "texture": "coal_ore",
+    "solid": true
+  },
+  "iron_ore": {
+    "id": 11,
+    "texture": "iron_ore",
+    "solid": true
+  },
+  "gold_ore": {
+    "id": 12,
+    "texture": "gold_ore",
+    "solid": true
+  },
+  "diamond_ore": {
+    "id": 13,
+    "texture": "diamond_ore",
+    "solid": true
+  },
+  "cobblestone": {
+    "id": 14,
+    "texture": "cobblestone",
+    "solid": true
+  },
+  "bricks": {
+    "id": 15,
+    "texture": "bricks",
+    "solid": true
+  },
+  "glass": {
+    "id": 16,
+    "texture": "glass",
+    "solid": false,
+    "transparent": true
+  },
+  "snow": {
+    "id": 17,
+    "texture": "snow",
+    "solid": true
+  },
+  "water": {
+    "id": 18,
+    "texture": "water",
+    "solid": false,
+    "transparent": true
+  },
+  "sandstone": {
+    "id": 19,
+    "texture": "sandstone",
+    "solid": true
+  },
+  "lapis_ore": {
+    "id": 20,
+    "texture": "lapis_ore",
+    "solid": true
+  },
+  "lapis_block": {
+    "id": 21,
+    "texture": "lapis_block",
+    "solid": true
+  },
+  "redstone_ore": {
+    "id": 22,
+    "texture": "redstone_ore",
+    "solid": true
+  },
+  "obsidian": {
+    "id": 23,
+    "texture": "obsidian",
+    "solid": true
+  },
+  "netherrack": {
+    "id": 24,
+    "texture": "netherrack",
+    "solid": true
+  },
+  "soul_sand": {
+    "id": 25,
+    "texture": "soul_sand",
+    "solid": true
+  },
+  "glowstone": {
+    "id": 26,
+    "texture": "glowstone",
+    "solid": true,
+    "emission": 1.0
+  },
+  "ice": {
+    "id": 27,
+    "texture": "ice",
+    "solid": true,
+    "transparent": true
+  },
+  "clay": {
+    "id": 28,
+    "texture": "clay",
+    "solid": true
+  },
+  "mossy_cobblestone": {
+    "id": 29,
+    "texture": "mossy_cobblestone",
+    "solid": true
+  },
+  "stone_bricks": {
+    "id": 30,
+    "texture": "stone_bricks",
+    "solid": true
+  },
+  "pumpkin": {
+    "id": 31,
+    "texture": "pumpkin",
+    "solid": true
+  },
+  "melon": {
+    "id": 32,
+    "texture": "melon",
+    "solid": true
+  },
+  "cactus": {
+    "id": 33,
+    "texture": "cactus",
+    "solid": true
+  },
+  "bookshelf": {
+    "id": 34,
+    "texture": "bookshelf",
+    "solid": true
+  },
+  "tnt": {
+    "id": 35,
+    "texture": "tnt",
+    "solid": true
+  },
+  "snow_block": {
+    "id": 36,
+    "texture": "snow_block",
+    "solid": true
+  },
+  "farmland": {
+    "id": 37,
+    "texture": "farmland",
+    "solid": true
+  },
+  "crafting_table": {
+    "id": 38,
+    "texture": {
+      "top": "crafting_table_top",
+      "side": "crafting_table_side"
+    },
+    "solid": true
+  }
+}
