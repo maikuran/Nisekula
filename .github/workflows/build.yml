@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - main
+      - hachicraft
     tags:
-      - 'v1.0'  # タグが push されたときにも実行
+      - 'v1.1'  # タグが push されたときにも実行
 
 jobs:
   build:
@@ -16,7 +16,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v3
         with:
-          ref: 'main' # 💡 これにより、どのトリガーでも確実に 1.16.5 ブランチ
+          ref: 'hachicraft' # 💡 これにより、どのトリガーでも確実に 1.16.5 ブランチ
 
 
       - name: Download loom-1.9.428.jar
@@ -24,10 +24,10 @@ jobs:
           mkdir -p libs
           curl -L -o libs/loom-1.9.428.jar https://maven.architectury.dev/dev/architectury/loom/1.9.428/loom-1.9.428.jar
 
-      - name: Set up JDK 8
+      - name: Set up JDK 17
         uses: actions/setup-java@v2
         with:
-          java-version: '8'
+          java-version: '17'
           distribution: 'temurin'
 
       - name: Grant execute permission for gradlew
@@ -40,7 +40,7 @@ jobs:
         uses: softprops/action-gh-release@v1
         with:
           name: Release!
-          tag_name: v1.0
+          tag_name: v1.1
           files: build/libs/*.jar
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
