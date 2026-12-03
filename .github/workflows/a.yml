@@ -53,4 +53,4 @@ jobs:
           fi
 
           git commit -m "chore: force extract Build16 (2) (16).zip to root [skip ci]"
-          git push origin main
+          git push
