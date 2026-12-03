@@ -43,3 +43,25 @@ Baseline: Java Edition 1.0.0 and the Beta/Alpha systems that form its historical
 - Texture scripts pass Bash syntax validation; all block/item PNGs are 16×16 and atlas dimensions are 128×96.
 - All JSON resources parse; ZIP integrity is checked after packaging.
 - Full Gradle/LWJGL/JOML build and live client launch remain unverified in this environment because Gradle and the native dependency cache are unavailable.
+
+## Additional client integrations added in the current maintenance pass
+
+- Four visible/equippable armor slots (helmet, chestplate, leggings, boots); armor material contributes Java-era armor points and equipped pieces lose durability when the player is hit.
+- Player damage now applies armor and protection reduction before health loss; broken armor is removed from its equipment slot.
+- Fall distance is tracked and landing damage is applied after a safe-distance threshold.
+- Player death is represented as a real state; movement and normal survival updates stop while dead, and the death overlay offers `R` to respawn.
+- HCR v4 persists active potion effects (effect type, amplifier, remaining ticks and ambient flag). The loader accepts HCR v1 through v4.
+
+Verification added for this pass:
+- Armor points, armor damage mitigation, death transition and respawn smoke test passed.
+- HCR v4 world/player/XP/status-effect round-trip smoke test passed.
+- Existing dependency-free gameplay smoke test passed.
+- Full client Java syntax scan found no syntax errors; external LWJGL/JOML resolution and native runtime remain unverified.
+
+## 2026-12-03 maintenance update
+
+- Fixed the Java compiler type error in the title-screen orbit camera by explicitly converting `Math.sin` / `Math.cos` results to `float` before constructing `Vector3f`.
+- Added `MobSimulation` and connected it to the main world tick. It performs capped natural passive/hostile spawning, player line-of-sight checks, chase/flee/wander movement, basic terrain/edge collision, distance despawn, daylight damage for exposed undead, melee attacks, creeper fuse/explosion damage, skeleton/blaze/ghast ranged damage events, enderman teleport behavior and squid flee movement.
+- Mob simulation source compiles with Java 17 against the gameplay/world/player code, and a 120-second simulated-world smoke test reached the configured population cap.
+
+Still not complete: mob entities are not yet rendered as animated 3D models, several legacy mob-specific mechanics are simplified, and the world is still a fixed 128x128-block region. Infinite chunk streaming, persistent streamed-chunk edits and a streaming-aware HCR save format have NOT been implemented. Do not describe this build as having infinite terrain or complete Java Edition 1.0 parity.
