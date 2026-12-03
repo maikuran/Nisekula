@@ -33,3 +33,9 @@ Worlds are stored under `saves/HachiCraftWorld.hcr`. The compressed format is ve
 ## Scope and status
 
 This is active development, not a finished Minecraft-compatible implementation. See [FEATURE_AUDIT.md](FEATURE_AUDIT.md) for a strict list of working client features, tested gameplay models and remaining work. In particular, the Nether/End, full mob AI, infinite terrain streaming, complete redstone, and full potion/enchantment UI are not yet finished. The complete LWJGL client build has not been verified in the current build environment.
+
+## Current streaming and creature systems
+
+The Overworld now generates signed-coordinate chunks on demand beyond the original spawn region. Streamed chunk edits are retained in memory and included in HCR v5 saves; older HCR versions remain loadable. The client renders nearby streamed chunk meshes and releases distant GPU meshes. Current terrain remains 64 blocks tall and streaming generation is synchronous on the render thread.
+
+Creatures have a voxel-model renderer, basic locomotion/hostile behavior, melee targeting, and loot/XP on player kills. This is an active approximation rather than complete Java Edition 1.0.0 mob AI. See `FEATURE_AUDIT.md` for verified scope and remaining work.

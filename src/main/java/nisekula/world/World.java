@@ -1,6 +1,7 @@
 package nisekula.world;
 
 import nisekula.render.ChunkMesh;
+import java.util.*;
 
 
 public final class World {
@@ -9,6 +10,10 @@ public final class World {
             PLANKS=9, COAL_ORE=10, IRON_ORE=11, GOLD_ORE=12, DIAMOND_ORE=13, COBBLE=14, BRICKS=15, GLASS=16, SNOW=17, WATER=18, SANDSTONE=19, LAPIS_ORE=20, LAPIS_BLOCK=21, REDSTONE_ORE=22, OBSIDIAN=23, NETHERRACK=24, SOUL_SAND=25, GLOWSTONE=26, ICE=27, CLAY=28, MOSSY_COBBLE=29, STONE_BRICKS=30, PUMPKIN=31, MELON=32, CACTUS=33, BOOKSHELF=34, TNT=35, SNOW_BLOCK=36, FARMLAND=37, CRAFTING_TABLE=38;
     private final byte[][] chunks = new byte[CHUNKS*CHUNKS][];
     private final ChunkMesh[] meshes = new ChunkMesh[CHUNKS*CHUNKS];
+    // Chunks beyond the original spawn region are generated on demand and retained by world-coordinate key.
+    private final Map<Long,byte[]> streamedChunks=new HashMap<>();
+    private final Map<Long,ChunkMesh> streamedMeshes=new HashMap<>();
+    private int streamCenterX=Integer.MIN_VALUE,streamCenterZ=Integer.MIN_VALUE;
     private long seed;
 
     public World(long seed) { this.seed=seed; generate(); }
@@ -17,15 +22,21 @@ public final class World {
     private int ci(int cx,int cz){return cz*CHUNKS+cx;}
     private int index(int x,int y,int z){return (y*16+z)*16+x;}
     public byte getBlock(int x,int y,int z){
-        if(y<0) return BEDROCK; if(y>=HEIGHT || x<0 || z<0 || x>=SIZE || z>=SIZE) return AIR;
-        int cx=x>>4,cz=z>>4; byte[] a=chunks[ci(cx,cz)]; return a[index(x&15,y,z&15)];
+        if(y<0) return BEDROCK; if(y>=HEIGHT) return AIR;
+        int cx=Math.floorDiv(x,16),cz=Math.floorDiv(z,16);byte[] a;
+        if(cx>=0&&cz>=0&&cx<CHUNKS&&cz<CHUNKS)a=chunks[ci(cx,cz)];else a=ensureStreamedChunk(cx,cz);
+        return a[index(Math.floorMod(x,16),y,Math.floorMod(z,16))];
     }
     public void setBlock(int x,int y,int z,byte id){
-        if(x<0||z<0||x>=SIZE||z>=SIZE||y<1||y>=HEIGHT)return;
-        chunks[ci(x>>4,z>>4)][index(x&15,y,z&15)]=id; rebuildAround(x,y,z);
+        if(y<1||y>=HEIGHT)return;int cx=Math.floorDiv(x,16),cz=Math.floorDiv(z,16);byte[] data;
+        if(cx>=0&&cz>=0&&cx<CHUNKS&&cz<CHUNKS)data=chunks[ci(cx,cz)];else data=ensureStreamedChunk(cx,cz);
+        data[index(Math.floorMod(x,16),y,Math.floorMod(z,16))]=id;
+        if(cx>=0&&cz>=0&&cx<CHUNKS&&cz<CHUNKS)rebuildAround(x,y,z);else{rebuildStreamed(cx,cz);if(Math.floorMod(x,16)==0)rebuildStreamedIfLoaded(cx-1,cz);if(Math.floorMod(x,16)==15)rebuildStreamedIfLoaded(cx+1,cz);if(Math.floorMod(z,16)==0)rebuildStreamedIfLoaded(cx,cz-1);if(Math.floorMod(z,16)==15)rebuildStreamedIfLoaded(cx,cz+1);}
     }
     public byte[] chunkData(int cx,int cz){return chunks[ci(cx,cz)];}
     public void setChunkData(int cx,int cz,byte[] data){if(data.length==16*HEIGHT*16)chunks[ci(cx,cz)]=data;}
+    public Map<Long,byte[]> streamedChunkSnapshot(){Map<Long,byte[]> copy=new HashMap<>();for(var e:streamedChunks.entrySet())copy.put(e.getKey(),e.getValue().clone());return copy;}
+    public void setStreamedChunkData(int cx,int cz,byte[] data){if(data.length!=16*HEIGHT*16)return;long key=chunkKey(cx,cz);streamedChunks.put(key,data.clone());streamedMeshes.remove(key);}
 
     private int heightAt(int x,int z){
         double broad=Math.sin((x+seed%97)*0.025)*5.2+Math.cos((z-seed%71)*0.029)*4.4;
@@ -33,6 +44,28 @@ public final class World {
         double ridge=Math.pow(Math.max(0,Math.sin(x*0.014+z*0.019)),1.7)*8.0;
         double hills=Math.sin(x*.009+Math.cos(z*.012))*3.0;
         return Math.max(13,Math.min(49,(int)(27+broad+detail+ridge+hills)));
+    }
+    private long chunkKey(int cx,int cz){return ((long)cx<<32)^(cz&0xffffffffL);}
+    private byte[] ensureStreamedChunk(int cx,int cz){long key=chunkKey(cx,cz);byte[] found=streamedChunks.get(key);if(found!=null)return found;
+        byte[] data=new byte[16*HEIGHT*16];streamedChunks.put(key,data);
+        for(int z=0;z<16;z++)for(int x=0;x<16;x++){int wx=cx*16+x,wz=cz*16+z,h=heightAt(wx,wz);boolean desert=desertAt(wx,wz),cold=coldAt(wx,wz);
+            for(int y=0;y<=h;y++){byte b;if(y==0)b=BEDROCK;else if(y==h)b=(desert||h<=25?SAND:(cold||h>39?SNOW:GRASS));else if(y>=h-3)b=(desert||h<=25?(y<h-1?SANDSTONE:SAND):DIRT);else b=STONE;
+                if(b==STONE&&y>4){if(caveAt(wx,y,wz))b=AIR;else{int v=hash(wx,y,wz);if(y<14&&v%997==0)b=DIAMOND_ORE;else if(y<18&&v%211==0)b=REDSTONE_ORE;else if(y<24&&v%173==0)b=LAPIS_ORE;else if(v%181==0)b=GOLD_ORE;else if(v%67==0)b=IRON_ORE;else if(v%23==0)b=COAL_ORE;}}
+                data[index(x,y,z)]=b;}
+            for(int y=h+1;y<=24&&y<HEIGHT;y++)data[index(x,y,z)]=WATER;
+            int tree=hash(wx,0,wz);if(x>=2&&x<=13&&z>=2&&z<=13&&!desert&&!cold&&h>25&&h<37&&tree%211==0){int trunk=4+Math.floorMod(hash(wx,2,wz),3);for(int ty=1;ty<=trunk&&h+ty<HEIGHT;ty++)data[index(x,h+ty,z)]=LOG;for(int ly=trunk-2;ly<=trunk+1;ly++)for(int dz=-2;dz<=2;dz++)for(int dx=-2;dx<=2;dx++)if(Math.abs(dx)+Math.abs(dz)+(ly==trunk+1?1:0)<=4&&h+ly<HEIGHT){int tx=x+dx,tz=z+dz;if(tx>=0&&tx<16&&tz>=0&&tz<16&&data[index(tx,h+ly,tz)]==AIR)data[index(tx,h+ly,tz)]=LEAVES;}}
+        }
+        return data;
+    }
+    private void rebuildStreamed(int cx,int cz){long key=chunkKey(cx,cz);ChunkMesh old=streamedMeshes.remove(key);if(old!=null)old.delete();FloatBuilder out=new FloatBuilder(120000);
+        for(int y=0;y<HEIGHT;y++)for(int z=0;z<16;z++)for(int x=0;x<16;x++){byte b=getBlock(cx*16+x,y,cz*16+z);if(b==AIR)continue;int wx=cx*16+x,wz=cz*16+z;
+            for(int side=0;side<6;side++){int nx=wx+(side==0?1:side==1?-1:0),ny=y+(side==2?1:side==3?-1:0),nz=wz+(side==4?1:side==5?-1:0);byte n=getBlock(nx,ny,nz);if((transparent(b)&&!transparent(n))||(!transparent(b)&&(n==AIR||n==WATER)))face(out,wx,y,wz,side,tex(b,side),side==2?1f:side==3?.52f:side==0?.82f:side==1?.72f:.78f);}}
+        streamedMeshes.put(key,new ChunkMesh(out.toArray()));
+    }
+    /** Loads a moving square of chunks around the player; old distant GPU meshes are released. */
+    public void streamAround(float worldX,float worldZ){int cx=Math.floorDiv((int)Math.floor(worldX),16),cz=Math.floorDiv((int)Math.floor(worldZ),16);if(cx==streamCenterX&&cz==streamCenterZ)return;streamCenterX=cx;streamCenterZ=cz;
+        for(int z=cz-4;z<=cz+4;z++)for(int x=cx-4;x<=cx+4;x++){if(x>=0&&z>=0&&x<CHUNKS&&z<CHUNKS)continue;long key=chunkKey(x,z);ensureStreamedChunk(x,z);if(!streamedMeshes.containsKey(key))rebuildStreamed(x,z);}
+        Iterator<Map.Entry<Long,ChunkMesh>> it=streamedMeshes.entrySet().iterator();while(it.hasNext()){var e=it.next();int x=(int)(e.getKey()>>32),z=(int)(long)e.getKey();if(Math.abs(x-cx)>5||Math.abs(z-cz)>5){e.getValue().delete();it.remove();}}
     }
     private boolean desertAt(int x,int z){return Math.sin((x+seed%211)*0.013)+Math.cos((z-seed%173)*0.017)>1.05;}
     private boolean coldAt(int x,int z){return Math.sin((x-seed%151)*.017)-Math.cos((z+seed%83)*.014)>.95;}
@@ -101,7 +134,9 @@ public final class World {
     private void putGenerated(int x,int y,int z,byte block){if(x<0||z<0||x>=SIZE||z>=SIZE||y<1||y>=HEIGHT)return;byte[] data=chunks[ci(x>>4,z>>4)];int i=index(x&15,y,z&15);if(data[i]==AIR)data[i]=block;}
     private int hash(int x,int y,int z){long n=seed ^ (x*341873128712L) ^ (y*132897987541L) ^ (z*42317861L);n=(n^(n>>>33))*0xff51afd7ed558ccdL;n=(n^(n>>>33))*0xc4ceb9fe1a85ec53L;n^=n>>>33;return (int)n&0x7fffffff;}
 
-    private void rebuildAround(int x,int y,int z){int cx=x>>4,cz=z>>4;rebuildChunk(cx,cz);if((x&15)==0&&cx>0)rebuildChunk(cx-1,cz);if((x&15)==15&&cx<CHUNKS-1)rebuildChunk(cx+1,cz);if((z&15)==0&&cz>0)rebuildChunk(cx,cz-1);if((z&15)==15&&cz<CHUNKS-1)rebuildChunk(cx,cz+1);}
+    private void rebuildAround(int x,int y,int z){int cx=x>>4,cz=z>>4;rebuildChunk(cx,cz);if((x&15)==0&&cx>0)rebuildChunk(cx-1,cz);if((x&15)==15&&cx<CHUNKS-1)rebuildChunk(cx+1,cz);if((z&15)==0&&cz>0)rebuildChunk(cx,cz-1);if((z&15)==15&&cz<CHUNKS-1)rebuildChunk(cx,cz+1);
+        if((x&15)==0)rebuildStreamedIfLoaded(cx-1,cz);if((x&15)==15)rebuildStreamedIfLoaded(cx+1,cz);if((z&15)==0)rebuildStreamedIfLoaded(cx,cz-1);if((z&15)==15)rebuildStreamedIfLoaded(cx,cz+1);}
+    private void rebuildStreamedIfLoaded(int cx,int cz){if(streamedChunks.containsKey(chunkKey(cx,cz)))rebuildStreamed(cx,cz);}
     private void rebuildChunk(int cx,int cz){
         int id=ci(cx,cz); if(meshes[id]!=null)meshes[id].delete(); FloatBuilder out=new FloatBuilder(160000);
         for(int y=0;y<HEIGHT;y++)for(int z=0;z<16;z++)for(int x=0;x<16;x++){
@@ -151,6 +186,7 @@ public final class World {
         float[] toArray(){return java.util.Arrays.copyOf(data,size);}
     }
     public void rebuildAll(){for(int cz=0;cz<CHUNKS;cz++)for(int cx=0;cx<CHUNKS;cx++)rebuildChunk(cx,cz);}
-    public void render(){for(ChunkMesh m:meshes)if(m!=null)m.render();}
-    public void delete(){for(ChunkMesh m:meshes)if(m!=null)m.delete();}
+    public void render(){for(ChunkMesh m:meshes)if(m!=null)m.render();for(ChunkMesh m:streamedMeshes.values())m.render();}
+    public void render(float x,float z){streamAround(x,z);int cx=Math.floorDiv((int)Math.floor(x),16),cz=Math.floorDiv((int)Math.floor(z),16);for(int bz=0;bz<CHUNKS;bz++)for(int bx=0;bx<CHUNKS;bx++)if(Math.abs(bx-cx)<=4&&Math.abs(bz-cz)<=4&&meshes[ci(bx,bz)]!=null)meshes[ci(bx,bz)].render();for(ChunkMesh m:streamedMeshes.values())m.render();}
+    public void delete(){for(ChunkMesh m:meshes)if(m!=null)m.delete();for(ChunkMesh m:streamedMeshes.values())m.delete();streamedMeshes.clear();streamedChunks.clear();}
 }

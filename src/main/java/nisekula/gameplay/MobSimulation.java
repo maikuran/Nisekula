@@ -11,6 +11,7 @@ public final class MobSimulation {
     private final Random random;
     private float spawnClock;
     private long nextSeed;
+    private final LootTables lootTables=new LootTables();
     public MobSimulation(long seed){random=new Random(seed);nextSeed=seed;}
     public List<Mob> mobs(){return Collections.unmodifiableList(mobs);}
     public int aliveCount(){int n=0;for(Mob m:mobs)if(m.state!=Mob.State.DEAD)n++;return n;}
@@ -38,7 +39,13 @@ public final class MobSimulation {
                 player.takeDamage(mob.attackDamage());mob.attackCooldown=attackInterval(mob);
             }
         }
-        mobs.removeIf(m->m.state==Mob.State.DEAD&&m.ageTicks>40);
+        mobs.removeIf(m->m.state==Mob.State.DEAD);
+    }
+    /** First-person melee ray test. Returns true when a creature was struck. */
+    public boolean hit(double ox,double oy,double oz,double dx,double dy,double dz,double reach,float damage,Player player){
+        Mob best=null;double bestAlong=reach+1;
+        for(Mob mob:mobs){if(mob.state==Mob.State.DEAD)continue;double mx=mob.x-ox,my=mob.y+mobHeight(mob)*.5-oy,mz=mob.z-oz;double along=mx*dx+my*dy+mz*dz;if(along<0||along>reach||along>=bestAlong)continue;double px=mx-dx*along,py=my-dy*along,pz=mz-dz*along;double radius=mob.kind==Mob.Kind.ENDER_DRAGON?2.8:.72;if(px*px+py*py+pz*pz<=radius*radius){best=mob;bestAlong=along;}}
+        if(best==null)return false;best.damage(damage);if(best.state==Mob.State.DEAD){for(ItemStack drop:lootTables.drops(best.kind,random,true))player.inventory.insert(drop);player.experienceSystem().addOrb(best.kind==Mob.Kind.ENDER_DRAGON?12000:5);}return true;
     }
     private void naturalSpawn(World world,Player player,float day){
         if(aliveCount()>=28)return;
@@ -47,16 +54,19 @@ public final class MobSimulation {
         for(int i=0;i<attempts&&aliveCount()<28;i++){
             double angle=random.nextDouble()*Math.PI*2,dist=12+random.nextDouble()*18;
             int x=(int)Math.floor(player.position.x+Math.cos(angle)*dist),z=(int)Math.floor(player.position.z+Math.sin(angle)*dist);
-            if(x<2||z<2||x>=World.SIZE-2||z>=World.SIZE-2)continue;
+            // Spawn coordinates are world coordinates, not limited to the original 8x8 spawn area.
             int y=surfaceY(world,x,z);if(y<1||y>=World.HEIGHT-3)continue;
+            if(world.getBlock(x,y,z)==World.WATER&&world.getBlock(x,y+1,z)==World.WATER){if(random.nextInt(3)==0)add(new Mob(Mob.Kind.SQUID,x+.5,y,z+.5,++nextSeed));continue;}
             byte ground=world.getBlock(x,y-1,z);if(ground==World.WATER||ground==World.AIR||world.getBlock(x,y,z)!=World.AIR||world.getBlock(x,y+1,z)!=World.AIR)continue;
             Mob.Kind kind;
-            if(night){if(random.nextInt(100)<35)kind=Mob.Kind.ZOMBIE;else if(random.nextInt(100)<55)kind=Mob.Kind.SKELETON;else if(random.nextInt(100)<65)kind=Mob.Kind.CREEPER;else kind=Mob.Kind.SPIDER;
+            if(night){int roll=random.nextInt(100);if(roll<28)kind=Mob.Kind.ZOMBIE;else if(roll<52)kind=Mob.Kind.SKELETON;else if(roll<72)kind=Mob.Kind.CREEPER;else if(roll<92)kind=Mob.Kind.SPIDER;else kind=Mob.Kind.ENDERMAN;
                 if(lightAt(world,x,y,z)>7)continue;
-            }else{int r=random.nextInt(100);kind=r<30?Mob.Kind.COW:r<52?Mob.Kind.PIG:r<76?Mob.Kind.SHEEP:Mob.Kind.CHICKEN;}
+            }else{int r=random.nextInt(100);kind=r<27?Mob.Kind.COW:r<47?Mob.Kind.PIG:r<69?Mob.Kind.SHEEP:r<87?Mob.Kind.CHICKEN:r<94?Mob.Kind.MOOSHROOM:Mob.Kind.VILLAGER;}
             if(distance2(player.position.x,player.position.z,x,z)<100)continue;
             add(new Mob(kind,x+.5,y,z+.5,++nextSeed));
         }
+        // Silverfish emerge only in dark underground pockets rather than spawning on the surface.
+        if(night&&aliveCount()<28&&random.nextInt(3)==0){int x=(int)player.position.x+random.nextInt(25)-12,z=(int)player.position.z+random.nextInt(25)-12,y=8+random.nextInt(16);if(world.getBlock(x,y,z)==World.AIR&&world.getBlock(x,y-1,z)==World.STONE&&world.getBlock(x,y+1,z)==World.STONE&&lightAt(world,x,y,z)==0)add(new Mob(Mob.Kind.SILVERFISH,x+.5,y,z+.5,++nextSeed));}
     }
     private void specialCombat(World world,Mob mob,Player player,double distance,boolean visible){
         switch(mob.kind){
@@ -64,6 +74,7 @@ public final class MobSimulation {
             case SKELETON -> { if(visible&&distance>3&&distance<15&&mob.specialCooldown==0){player.takeDamage(3);mob.specialCooldown=40;} }
             case BLAZE -> { if(visible&&distance>3&&distance<18&&mob.specialCooldown==0){player.takeDamage(5);mob.specialCooldown=40;} }
             case GHAST -> { if(visible&&distance>7&&distance<25&&mob.specialCooldown==0){player.takeDamage(8);mob.specialCooldown=80;} }
+            case SNOW_GOLEM -> { if(visible&&distance>3&&distance<12&&mob.specialCooldown==0){player.takeDamage(1);mob.specialCooldown=30;} }
             case ENDERMAN -> { if(visible&&distance<9&&mob.specialCooldown==0){double a=random.nextDouble()*Math.PI*2;mob.x=player.position.x+Math.cos(a)*(7+random.nextDouble()*4);mob.z=player.position.z+Math.sin(a)*(7+random.nextDouble()*4);mob.specialCooldown=100;} }
             case SQUID -> { if(distance<8&&world.getBlock((int)mob.x,(int)mob.y,(int)mob.z)==World.WATER){mob.vx+=(mob.x-player.position.x)*.04;mob.vz+=(mob.z-player.position.z)*.04;mob.vy=Math.sin(mob.ageTicks*.08)*.4;} }
             default -> { }
@@ -78,7 +89,8 @@ public final class MobSimulation {
         double nx=m.x+m.vx*dt,nz=m.z+m.vz*dt;int bx=(int)Math.floor(nx),bz=(int)Math.floor(nz),by=(int)Math.floor(m.y);
         boolean blocked=solid(w.getBlock(bx,by,bz))||solid(w.getBlock(bx,by+1,bz));
         int floor=(int)Math.floor(m.y-.1);
-        boolean edge=w.getBlock(bx,floor,bz)==World.AIR||w.getBlock(bx,floor,bz)==World.WATER;
+        boolean flying=m.kind==Mob.Kind.BLAZE||m.kind==Mob.Kind.GHAST||m.kind==Mob.Kind.ENDER_DRAGON;
+        boolean edge=!flying&&(w.getBlock(bx,floor,bz)==World.AIR||w.getBlock(bx,floor,bz)==World.WATER);
         if(blocked||edge){m.vx=-m.vx*.55;m.vz=-m.vz*.55;m.state=Mob.State.WANDER;return;}
         m.x=nx;m.z=nz;
         if(m.kind!=Mob.Kind.BLAZE&&m.kind!=Mob.Kind.GHAST&&m.kind!=Mob.Kind.ENDER_DRAGON){

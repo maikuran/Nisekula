@@ -39,6 +39,7 @@ public final class Main {
     private ShaderProgram shader;
     private TextureAtlas atlas;
     private nisekula.render.ItemAtlas itemAtlas;
+    private nisekula.render.MobRenderer mobRenderer;
     private UiRenderer ui;
     private Path savePath=Path.of("saves","HachiCraftWorld.hcr");
 
@@ -50,6 +51,7 @@ public final class Main {
             shader=new ShaderProgram("src/main/resources/assets/hachicraft/shaders/world.vert","src/main/resources/assets/hachicraft/shaders/world.frag");
             atlas=new TextureAtlas("src/main/resources/assets/hachicraft/textures/blocks/atlas.png");
             itemAtlas=new nisekula.render.ItemAtlas("src/main/resources/assets/hachicraft/textures/items/atlas.png","src/main/resources/assets/hachicraft/textures/items/atlas-index.txt");
+            mobRenderer=new nisekula.render.MobRenderer();
             ui=new UiRenderer("src/main/resources/assets/hachicraft/shaders/ui.vert","src/main/resources/assets/hachicraft/shaders/ui.frag");
             world=new World(System.nanoTime());
             mobSimulation=new nisekula.gameplay.MobSimulation(world.seed());
@@ -57,7 +59,7 @@ public final class Main {
             try{if(WorldSave.load(savePath,world,player))System.out.println("Loaded world: "+savePath);}catch(Exception e){System.err.println("World load failed; creating a fresh world: "+e.getMessage());}
             loop();
         }catch(Exception e){e.printStackTrace();}
-        finally{if(world!=null)world.delete();if(atlas!=null)atlas.delete();if(itemAtlas!=null)itemAtlas.delete();if(shader!=null)shader.delete();if(ui!=null)ui.delete();glfwDestroyWindow(window);glfwTerminate();glfwSetErrorCallback(null).free();}
+        finally{if(world!=null)world.delete();if(atlas!=null)atlas.delete();if(itemAtlas!=null)itemAtlas.delete();if(mobRenderer!=null)mobRenderer.delete();if(shader!=null)shader.delete();if(ui!=null)ui.delete();glfwDestroyWindow(window);glfwTerminate();glfwSetErrorCallback(null).free();}
     }
     private void initWindow(){
         GLFWErrorCallback.createPrint(System.err).set();if(!glfwInit())throw new IllegalStateException("GLFW initialization failed");
@@ -88,7 +90,7 @@ public final class Main {
         if(player.creative){if(keys[GLFW_KEY_SPACE])player.position.y+=speed;if(keys[GLFW_KEY_LEFT_SHIFT])player.position.y-=speed;}
         else{if(keys[GLFW_KEY_SPACE]&&player.onGround){player.velocityY=8.5f;player.onGround=false;}player.tick(world,dt);}
         if(rightDown){rightDown=false;if(cursorCaptured&&!inventory){nisekula.gameplay.ItemStack held=player.inventory.get(27+selected);if(held.item().endsWith("_potion")&&player.drinkPotion(held.item())){if(!player.creative)held.remove(1);}else{BlockHit hit=raycast(5.5f);if(hit!=null&&world.getBlock(hit.x,hit.y,hit.z)==World.CRAFTING_TABLE){workbenchOpen=true;inventory=true;cursorCaptured=false;glfwSetInputMode(window,GLFW_CURSOR,GLFW_CURSOR_NORMAL);}else if(hit!=null){int x=hit.x+hit.nx,y=hit.y+hit.ny,z=hit.z+hit.nz;byte b=itemToBlock(held.item());if(b!=World.AIR&&held.count()>0&&world.getBlock(x,y,z)==World.AIR&&!player.collides(world,x+.5f,y,z+.5f)){world.setBlock(x,y,z,b);if(!player.creative)held.remove(1);}}}}}
-        miningTimer-=dt;if(cursorCaptured&&!inventory&&leftDown&&miningTimer<=0){BlockHit hit=raycast(5.5f);if(hit!=null){byte mined=world.getBlock(hit.x,hit.y,hit.z);world.setBlock(hit.x,hit.y,hit.z,World.AIR);if(!player.creative){String drop=blockDrop(mined);if(!drop.equals("air"))player.inventory.insert(new nisekula.gameplay.ItemStack(drop,1));}miningTimer=.16f;}}
+        miningTimer-=dt;if(cursorCaptured&&!inventory&&leftDown&&miningTimer<=0){Vector3f eye=player.eye(),look=player.direction();float attack=4f;nisekula.gameplay.ItemStack weapon=player.inventory.get(27+selected);if(weapon.item().endsWith("_sword"))attack=weapon.item().startsWith("diamond")?7f:weapon.item().startsWith("iron")?6f:weapon.item().startsWith("stone")?5f:4f;if(!mobSimulation.hit(eye.x,eye.y,eye.z,look.x,look.y,look.z,5.5,attack,player)){BlockHit hit=raycast(5.5f);if(hit!=null){byte mined=world.getBlock(hit.x,hit.y,hit.z);world.setBlock(hit.x,hit.y,hit.z,World.AIR);if(!player.creative){String drop=blockDrop(mined);if(!drop.equals("air"))player.inventory.insert(new nisekula.gameplay.ItemStack(drop,1));}}}miningTimer=.16f;}
     }
     private record BlockHit(int x,int y,int z,int nx,int ny,int nz){}
     private BlockHit raycast(float range){Vector3f o=player.eye(),d=player.direction();int px=(int)Math.floor(o.x),py=(int)Math.floor(o.y),pz=(int)Math.floor(o.z),lastX=0,lastY=0,lastZ=0;
@@ -101,7 +103,7 @@ public final class Main {
 
         Matrix4f projection=new Matrix4f().perspective((float)Math.toRadians(70),(float)width/height,.05f,220f);
         Matrix4f view=new Matrix4f().lookAt(camera,new Vector3f(camera).add(dir),new Vector3f(0,1,0));
-        shader.use();shader.matrix("projection",projection);shader.matrix("view",view);shader.scalar("dayLight",.42f+.58f*sun);shader.integer("atlas",0);glActiveTexture(GL_TEXTURE0);atlas.bind();world.render();
+        shader.use();shader.matrix("projection",projection);shader.matrix("view",view);shader.scalar("dayLight",.42f+.58f*sun);shader.integer("atlas",0);glActiveTexture(GL_TEXTURE0);atlas.bind();world.render(player.position.x,player.position.z);mobRenderer.render(mobSimulation.mobs());
         renderUi();
     }
     private void renderUi(){ui.begin(width,height);
