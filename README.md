@@ -2,15 +2,18 @@
 
 An original voxel sandbox prototype targeting a Java 1.0.0-era feature baseline, built with Java 17, LWJGL 3, OpenGL 3.3 and JOML. World saves use the custom `.hcr` format; textures are ordinary PNG files, definitions are JSON and shaders are GLSL.
 
-## Run
+## Build and run
 
-Install Java 17 and Gradle, then run:
+Install Java 17 and Gradle 8.5 or newer. Build the **self-contained** executable JAR (JOML and LWJGL runtime classes are included):
 
 ```bash
-gradle run
+gradle clean fatJar
+java -jar build/libs/HachiCraft-Java-Edition-all.jar
 ```
 
-Or use `./run-hachicraft.sh` after the Gradle wrapper/runtime is available. Launch from the project root so the relative resource paths resolve.
+`./run-hachicraft.sh` builds the fat JAR when needed and launches it. `gradle run` is also available for development, where Gradle supplies dependencies on the runtime classpath. Do not launch the thin ordinary JAR by itself; that omits JOML and causes `NoClassDefFoundError: org/joml/Vector3fc`.
+
+The executable JAR reads textures and shaders from the classpath, so it does not require the source tree to remain beside it. Saves are written to `saves/HachiCraftWorld.hcr` relative to the working directory.
 
 ## Controls
 
@@ -22,20 +25,18 @@ Or use `./run-hachicraft.sh` after the Gradle wrapper/runtime is available. Laun
 - E: inventory; right-click a placed crafting table for 3×3 crafting
 - C: toggle creative; F2: save; F3: debug; Esc: return to title/save
 
-## Assets
+## Assets and UVs
 
-Block textures use a nearest-neighbour 16×16 pixel-art style and a 128×96 atlas. `make_legacy_textures.sh`, `make_legacy_item_textures.sh` and `make_item_atlas.sh` regenerate the original block/item assets and 160×192 icon atlas using ImageMagick. Each block face that needs a different material has its own PNG/tile (grass, logs, crafting table).
+Block textures are individually authored 16×16 pixel-art tiles with material-specific grain, seams, ore clusters, cracks and highlights. The 41-tile block atlas is 128×96; the item atlas is 160×192 with 16×16 item cells. Both use nearest-neighbour filtering and per-cell UV coordinates to avoid texture bleeding. Regenerate block textures with `./make_minecraft_textures.sh`; the legacy item scripts and `make_item_atlas.sh` rebuild the item atlas.
 
 ## Save data
 
-Worlds are stored under `saves/HachiCraftWorld.hcr`. The compressed format is versioned; v3 stores player experience state and retains v1/v2 loading compatibility.
+Worlds are stored under `saves/HachiCraftWorld.hcr`. The compressed format is versioned and retains older save readers.
 
 ## Scope and status
 
-This is active development, not a finished Minecraft-compatible implementation. See [FEATURE_AUDIT.md](FEATURE_AUDIT.md) for a strict list of working client features, tested gameplay models and remaining work. In particular, the Nether/End, full mob AI, infinite terrain streaming, complete redstone, and full potion/enchantment UI are not yet finished. The complete LWJGL client build has not been verified in the current build environment.
+This is active development, not a finished Minecraft-compatible implementation. See [FEATURE_AUDIT.md](FEATURE_AUDIT.md) for verified scope and remaining work. The complete LWJGL client must be built and run on the target platform before that platform can be called verified.
 
-## Current streaming and creature systems
+## Pojav / Android
 
-The Overworld now generates signed-coordinate chunks on demand beyond the original spawn region. Streamed chunk edits are retained in memory and included in HCR v5 saves; older HCR versions remain loadable. The client renders nearby streamed chunk meshes and releases distant GPU meshes. Current terrain remains 64 blocks tall and streaming generation is synchronous on the render thread.
-
-Creatures have a voxel-model renderer, basic locomotion/hostile behavior, melee targeting, and loot/XP on player kills. This is an active approximation rather than complete Java Edition 1.0.0 mob AI. See `FEATURE_AUDIT.md` for verified scope and remaining work.
+This is a standalone GLFW desktop application, not a Fabric/Forge mod. The fat JAR fixes missing Java dependency classes on supported desktop platforms. Pojav/Android is not yet supported because its native window/input/OpenGL backend and matching native libraries have not been implemented and tested. See [POJAV_TROUBLESHOOTING.md](POJAV_TROUBLESHOOTING.md).

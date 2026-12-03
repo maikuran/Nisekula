@@ -113,12 +113,42 @@ public final class Main {
         int baseX=width/2-9*22,baseY=height-58;
         ui.rect(baseX-5,baseY-5,9*44+10,48,.035f,.035f,.045f,.78f);
         for(int i=0;i<9;i++){float c=i==selected?.85f:.27f;ui.rect(baseX+i*44,baseY,40,38,c,c,c,i==selected?1:.9f);ui.rect(baseX+i*44+2,baseY+2,36,34,.10f,.11f,.12f,1);nisekula.gameplay.ItemStack stack=player.inventory.get(27+i);if(!stack.empty()){itemAtlas.draw(ui,stack.item(),baseX+i*44+6,baseY+5,26);ui.text(Integer.toString(stack.count()),baseX+i*44+27,baseY+26,1,.95f,.95f,.95f,1);}}
+        if(!inventory&&!player.dead())renderFirstPersonEquipment();
         // Compact hearts and hunger pips; each half-heart is represented by a narrow segment.
         for(int i=0;i<10;i++){float fill=Math.max(0,Math.min(1,(player.health-i*2)/2));ui.rect(18+i*18,height-36,14,9,.24f,.08f,.09f,1);if(fill>0)ui.rect(18+i*18,height-36,14*fill,9,.88f,.17f,.22f,1);float food=Math.max(0,Math.min(1,(player.hunger-i*2)/2));ui.rect(width-198+i*18,height-36,14,9,.20f,.15f,.08f,1);if(food>0)ui.rect(width-198+i*18,height-36,14*food,9,.88f,.65f,.20f,1);}
         if(inventory){ui.rect(width/2-310,height/2-175,620,350,.035f,.045f,.055f,.96f);ui.rect(width/2-302,height/2-167,604,334,.20f,.23f,.25f,.96f);ui.text("INVENTORY",width/2-285,height/2-150,2,1,1,1,1);for(int r=0;r<3;r++)for(int c=0;c<9;c++){int slot=r*9+c;int sx=width/2-290+c*39,sy=height/2-118+r*39;ui.rect(sx,sy,34,34,.10f,.12f,.13f,1);nisekula.gameplay.ItemStack stack=player.inventory.get(slot);if(!stack.empty()){itemAtlas.draw(ui,stack.item(),sx+4,sy+4,26);ui.text(Integer.toString(stack.count()),sx+23,sy+24,1,.95f,.95f,.95f,1);}}ui.text("HOTBAR",width/2-285,height/2+18,1.4f,.9f,.9f,.9f,1);for(int c=0;c<9;c++){int slot=27+c,sx=width/2-290+c*39,sy=height/2+42;ui.rect(sx,sy,34,34,.10f,.12f,.13f,1);nisekula.gameplay.ItemStack stack=player.inventory.get(slot);if(!stack.empty()){itemAtlas.draw(ui,stack.item(),sx+4,sy+4,26);ui.text(Integer.toString(stack.count()),sx+23,sy+24,1,.95f,.95f,.95f,1);}}ui.text(workbenchOpen?"CRAFTING TABLE 3x3":"CRAFTING 2x2",width/2+92,height/2-116,1.25f,.9f,.92f,.95f,1);for(int r=0;r<(workbenchOpen?3:2);r++)for(int c=0;c<(workbenchOpen?3:2);c++){int gw=workbenchOpen?3:2,sx=width/2+92+c*39,sy=height/2-(workbenchOpen?105:82)+r*39;ui.rect(sx,sy,34,34,.10f,.12f,.13f,1);var part=activeCrafting().get(r*gw+c);if(!part.empty()){itemAtlas.draw(ui,part.item(),sx+4,sy+4,26);ui.text(Integer.toString(part.count()),sx+23,sy+24,1,.95f,.95f,.95f,1);}}ui.text("=>",width/2+(workbenchOpen?214:174),height/2-38,1.6f,.9f,.9f,.9f,1);ui.rect(width/2+(workbenchOpen?230:190),height/2-43,38,38,.16f,.19f,.21f,1);var preview=activeCrafting().preview();if(preview.isPresent()){var out=preview.get();itemAtlas.draw(ui,out.item(),width/2+(workbenchOpen?236:196),height/2-39,26);ui.text(Integer.toString(out.count()),width/2+(workbenchOpen?257:217),height/2-19,1,.95f,.95f,.95f,1);}ui.text("ARMOR",width/2-285,height/2+91,1.1f,.9f,.9f,.9f,1);for(int a=0;a<4;a++){int sx=width/2-205+a*39,sy=height/2+88;ui.rect(sx,sy,34,34,.10f,.12f,.13f,1);var armor=player.inventory.get(36+a);if(!armor.empty()){itemAtlas.draw(ui,armor.item(),sx+4,sy+4,26);}}ui.text("E - CLOSE",width/2-285,height/2+145,1.2f,.8f,.85f,.9f,1);}
         if(player.dead()){ui.rect(0,0,width,height,0.12f,0.015f,0.02f,.72f);ui.centered("YOU DIED",width/2f,height/2f-28,5,1f,.22f,.18f,1);ui.centered("PRESS R TO RESPAWN",width/2f,height/2f+24,1.8f,1f,1f,1f,1);}
         if(debug){ui.rect(12,12,250,54,.01f,.02f,.025f,.78f);ui.rect(20,22,80,3,.2f,.85f,.45f,1);ui.rect(20,34,120,3,.8f,.8f,.8f,1);ui.rect(20,46,Math.min(210,player.position.x),3,.3f,.6f,.9f,1);}
         ui.end();
+    }
+    private void renderFirstPersonEquipment(){
+        nisekula.gameplay.ItemStack held=player.inventory.get(27+selected);
+        float bob=(float)Math.sin(glfwGetTime()*7.5)*2.2f;
+        float swing=leftDown?12f:0f;
+        float ax=width-218, ay=height-190+bob+swing;
+        // First-person sleeve and hand: layered pixel rectangles, with the sleeve colour
+        // changing to match the equipped chest armour.
+        float sr=.48f,sg=.31f,sb=.20f;
+        var chest=player.inventory.get(37);
+        if(!chest.empty()){String id=chest.item();if(id.startsWith("iron_")){sr=.58f;sg=.62f;sb=.66f;}else if(id.startsWith("diamond_")){sr=.20f;sg=.78f;sb=.78f;}else if(id.startsWith("gold_")){sr=.88f;sg=.67f;sb=.18f;}else if(id.startsWith("chainmail_")){sr=.43f;sg=.48f;sb=.52f;}else if(id.startsWith("leather_")){sr=.48f;sg=.25f;sb=.12f;}}
+        ui.rect(ax+34,ay+62,68,92,sr*.72f,sg*.72f,sb*.72f,1);
+        ui.rect(ax+42,ay+54,60,84,sr,sg,sb,1);
+        ui.rect(ax+48,ay+58,48,70,sr*1.12f,sg*1.12f,sb*1.12f,1);
+        ui.rect(ax+58,ay+16,42,54,.68f,.43f,.29f,1);
+        ui.rect(ax+64,ay+12,34,42,.78f,.55f,.39f,1);
+        ui.rect(ax+72,ay+20,8,8,.91f,.69f,.50f,1);
+        if(!held.empty()){
+            // The held sprite is sampled from the same nearest-neighbour UV item atlas
+            // used by the inventory, so tools and blocks keep their authored pixel art.
+            ui.rect(ax-7,ay-5,82,82,.035f,.035f,.04f,.28f);
+            itemAtlas.draw(ui,held.item(),ax+1,ay+3,68);
+            if(held.isDamageable()){float durability=Math.max(0,1-held.damage()/500f);ui.rect(ax+4,ay+74,62,4,.12f,.08f,.07f,1);ui.rect(ax+4,ay+74,62*durability,4,.24f+.55f*durability,.78f*durability,.18f,1);}
+        }
+        // Equipped armour is visible as a compact worn-gear readout as well as working
+        // in Player.armorPoints()/damage reduction.
+        int gearX=18;
+        for(int i=0;i<4;i++){var armor=player.inventory.get(36+i);if(armor.empty())continue;ui.rect(gearX-3,18,34,34,.025f,.035f,.045f,.78f);itemAtlas.draw(ui,armor.item(),gearX,21,28);gearX+=38;}
+        if(player.armorPoints()>0)ui.text("ARMOR "+player.armorPoints(),18,58,1.15f,.83f,.88f,.92f,.95f);
     }
     private boolean buttonHit(float x,float y,float bx,float by,float bw,float bh){return x>=bx&&x<=bx+bw&&y>=by&&y<=by+bh;}
     private void menuButton(float x,float y,float w,float h,String label,int index){double[] mx={0},my={0};glfwGetCursorPos(window,mx,my);boolean hover=buttonHit((float)mx[0],(float)my[1],x,y,w,h);ui.rect(x,y,w,h,hover?.36f:.12f,hover?.43f:.15f,hover?.48f:.19f,.94f);ui.rect(x+2,y+2,w-4,h-4,hover?.22f:.12f,.25f,.29f,.96f);ui.centered(label,x+w/2,y+h/2-5,1.8f,hover?1f:.86f,hover?1f:.91f,hover?1f:.96f,1);}

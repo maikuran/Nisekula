@@ -4,15 +4,13 @@ import org.joml.Matrix4f;
 import org.lwjgl.system.MemoryStack;
 import java.io.IOException;
 import java.nio.FloatBuffer;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import static org.lwjgl.opengl.GL20.*;
 
 public final class ShaderProgram {
     private final int id;
     public ShaderProgram(String vertexPath, String fragmentPath) throws IOException {
-        int vs = compile(GL_VERTEX_SHADER, Files.readString(Path.of(vertexPath)));
-        int fs = compile(GL_FRAGMENT_SHADER, Files.readString(Path.of(fragmentPath)));
+        int vs = compile(GL_VERTEX_SHADER, AssetIO.readText(vertexPath));
+        int fs = compile(GL_FRAGMENT_SHADER, AssetIO.readText(fragmentPath));
         id = glCreateProgram(); glAttachShader(id, vs); glAttachShader(id, fs); glLinkProgram(id);
         if (glGetProgrami(id, GL_LINK_STATUS) == GL_FALSE) throw new IllegalStateException("Shader link: " + glGetProgramInfoLog(id));
         glDeleteShader(vs); glDeleteShader(fs);

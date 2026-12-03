@@ -12,7 +12,7 @@ public final class UiRenderer {
     private final int vao,vbo,program;
     private int width,height;
     public UiRenderer(String vertex,String fragment)throws java.io.IOException{
-        String vs=java.nio.file.Files.readString(java.nio.file.Path.of(vertex)),fs=java.nio.file.Files.readString(java.nio.file.Path.of(fragment));
+        String vs=nisekula.engine.AssetIO.readText(vertex),fs=nisekula.engine.AssetIO.readText(fragment);
         int a=compile(GL_VERTEX_SHADER,vs),b=compile(GL_FRAGMENT_SHADER,fs);program=glCreateProgram();glAttachShader(program,a);glAttachShader(program,b);glLinkProgram(program);
         if(glGetProgrami(program,GL_LINK_STATUS)==GL_FALSE)throw new IllegalStateException(glGetProgramInfoLog(program));glDeleteShader(a);glDeleteShader(b);
         vao=glGenVertexArrays();vbo=glGenBuffers();glBindVertexArray(vao);glBindBuffer(GL_ARRAY_BUFFER,vbo);

@@ -82,3 +82,13 @@ Verification for this pass:
 - Full LWJGL/JOML client compilation and live OpenGL launch remain unverified because Gradle and the dependency cache are not available in this environment. Streaming generation currently runs on the render thread; background generation and complete mob behavior/animation fidelity remain follow-up work.
 
 This is not complete Java Edition 1.0.0 parity. The Nether/End gameplay loop, all historical mechanics, full mob population/spawn ecology, advanced navigation, and several block/container systems remain unfinished.
+
+## 2026-12-04 dependency and texture packaging pass
+
+- Added `fatJar` as the supported distributable. It merges `runtimeClasspath`, including JOML and LWJGL Java classes, into `HachiCraft-Java-Edition-all.jar`; the plain thin JAR must not be launched by itself.
+- Added `AssetIO` so shaders, block atlases, item atlases and the item UV index load from either the development tree or the packaged JAR classpath.
+- Reworked the block texture generator into `make_minecraft_textures.sh`. It authors all 41 block atlas tiles as 16×16 pixel textures with material-specific seams, ore clusters, grain, cracks, highlights and shading, then rebuilds the fixed 8×6 atlas in the same tile order used by `World`.
+- Rebuilt the item icon atlas and removed generated atlas snapshots from the icon index so they cannot appear as inventory items. Item atlas UVs remain nearest-neighbour and inset by half a texel to prevent neighbour-tile bleed.
+- Added `verify-runtime-package.sh` to check that the distributable contains `org/joml/Vector3fc.class`, LWJGL classes, shader assets and both atlases.
+
+Verification: all shell scripts pass `bash -n`; all resource JSON files pass `jq empty`; all 41 block atlas entries and 112 item atlas entries exist; block atlas is 128×96 and item atlas is 160×192; `AssetIO` classpath fallback test passes; gameplay smoke tests pass. A full Gradle `fatJar` build could not be executed here because Gradle is not installed and Maven Central is unreachable from this environment. Android/GLFW native compatibility is not verified and is not claimed.

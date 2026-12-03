@@ -31,6 +31,26 @@ dependencies {
 application { mainClass = 'nisekula.Main' }
 java { toolchain { languageVersion = JavaLanguageVersion.of(17) } }
 
-jar {
-    manifest { attributes 'Main-Class': application.mainClass.get() }
+// A plain jar does NOT contain JOML or LWJGL.  The distributable jar shades the
+// complete runtime classpath so `java -jar` cannot fail with Vector3fc missing.
+tasks.register('fatJar', Jar) {
+    group = 'build'
+    description = 'Build a self-contained executable jar with JOML and LWJGL runtime classes.'
+    archiveBaseName = 'HachiCraft-Java-Edition'
+    archiveClassifier = 'all'
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    manifest { attributes('Main-Class': application.mainClass.get()) }
+    from sourceSets.main.output
+    dependsOn configurations.runtimeClasspath
+    from {
+        configurations.runtimeClasspath.collect { file ->
+            file.isDirectory() ? file : zipTree(file)
+        }
+    }
+    exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA'
+    exclude 'META-INF/INDEX.LIST', 'META-INF/DEPENDENCIES'
+    exclude 'module-info.class', 'META-INF/versions/**/module-info.class'
 }
+
+tasks.named('assemble') { dependsOn tasks.named('fatJar') }
+
